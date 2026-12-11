@@ -24,7 +24,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f7f1ea,#1a0b0e);--ink:light-dark(#2a1216,#f6ece4);--mut:light-dark(#7d6a66,#b9a5a0);--card:light-dark(#fffdf9,#2a1317);--line:light-dark(#e6d9cf,#43252a);--body:#6e1424;--dial:#f3e6cf;--acc:#14a394}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+html{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -66,7 +66,7 @@ li .logo{width:48px;height:48px;background:var(--line);color:var(--body);font-si
 .pick span{display:block;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fav{border:0;background:none;width:48px;height:48px;font-size:26px;color:var(--mut)}
 .fav[aria-pressed=true]{color:#e0a400}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:#2a1216;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom) + 18px);background:#2a1216;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
 .empty{padding:28px 10px;text-align:center;color:var(--mut)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}.tab{border:0;border-radius:12px;min-height:52px;background:#ffffff1a;font:400 22px "Do Hyeon",sans-serif}.tab[aria-selected=true]{background:#fbefe6;color:var(--body)}
@@ -104,9 +104,9 @@ body.bc .dial,body.bc #music{display:none}body:not(.bc) .memo{display:none}
 </div>
   <section class="memo">
     <h2>방송국</h2>
-    <p class="info">▶를 누르면 방송사 공식 웹 플레이어가 열려요. 주파수는 서울 기준이고, 폰 FM 앱이나 집 라디오에서 맞출 때 보시면 돼요. 아래에서 방송을 더하거나 ✕로 뺄 수 있어요.</p>
+    <p class="info">방송 이름이나 ▶를 누르면 위에서 바로 나와요. MBC는 ↗를 누르면 공식 플레이어 창이 열려요. 주파수는 서울 기준이라 폰 FM 앱이나 집 라디오에서 맞출 때 보시면 돼요.</p>
     <ul id="fm"></ul>
-    <form class="search" id="fmf" style="margin-top:10px"><input id="fmN" placeholder="방송 이름 (예: CBS 음악FM)" aria-label="방송 이름"><input id="fmQ" inputmode="decimal" placeholder="91.9" aria-label="주파수" style="flex:0 0 92px"><button>추가</button></form>
+    <form class="search" id="fmf" style="margin-top:10px"><input id="fmN" placeholder="메모할 방송 (예: TBS 95.1)" aria-label="방송 이름"><input id="fmQ" inputmode="decimal" placeholder="91.9" aria-label="주파수" style="flex:0 0 92px"><button>추가</button></form>
   </section>
   <details class="help"><summary>도움말 · 홈 화면에 추가하기</summary>
     <p><b>아이폰</b>: 사파리 아래 공유 버튼 → "홈 화면에 추가".<br><b>안드로이드</b>: 크롬 오른쪽 위 ⋮ → "홈 화면에 추가" 또는 "앱 설치".</p>
@@ -197,10 +197,18 @@ function showNow(state){
   $('play').setAttribute('aria-label',au.paused?'재생':'멈춤');
   $('favBtn').textContent=cur&&isFav(cur)?'★ 즐겨찾기됨':'☆ 즐겨찾기';
   $('favBtn').classList.toggle('on',!!(cur&&isFav(cur)));
-  if('mediaSession'in navigator&&cur){navigator.mediaSession.metadata=new MediaMetadata({title:cur.name,artist:'추억 라디오',album:(CH.find(x=>x.id===ch)||{}).name||''})}
+  if('mediaSession'in navigator&&cur){navigator.mediaSession.metadata=new MediaMetadata({title:cur.name,artist:'추억 라디오',album:cur.bc?'방송국':((CH.find(x=>x.id===ch)||{}).name||'')})}
 }
-function playStation(s,auto){
+async function resolveBc(b){
+  if(b.k){const j=await (await fetch('https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/'+b.k)).json();const it=(j.channel_item||[]).find(i=>i.media_type==='radio')||(j.channel_item||[])[0];if(!it)throw 0;return it.service_url}
+  if(b.s){const t=(await (await fetch('https://apis.sbs.co.kr/play-api/1.0/livestream/'+b.s+'?protocol=hls&ssl=Y')).text()).trim();if(!/^https?:/.test(t))throw 0;return t}
+  if(b.rb){const d=await api('/json/stations/search?'+new URLSearchParams({name:b.rb,nameExact:'true',countrycode:'KR',hidebroken:'true'}));const x=d.find(z=>(z.url_resolved||'').startsWith('https'));if(!x)throw 0;return x.url_resolved}
+  throw 0;
+}
+let bcTry=0;
+async function playStation(s,auto){
   if(!s)return;cur=s;ls.set('last',s);if(!auto)skips=0;
+  if(s.bc){showNow('연결 중…');markFm();try{const u=await resolveBc(s.bc);if(cur!==s)return;au.src=u;au.play().catch(()=>{})}catch(e){if(cur===s)showNow('지금 이 방송에 연결할 수 없어요')}return}
   au.src=s.url;showNow('연결 중…');
   document.querySelectorAll('#list li').forEach(li=>li.classList.remove('cur'));
   idx=list.findIndex(x=>x.id===s.id);if(idx>=0)$('list').children[idx]?.classList.add('cur');
@@ -210,13 +218,14 @@ function playStation(s,auto){
 }
 function fail(){
   if(!cur)return;
+  if(cur.bc){if(bcTry++<1){playStation(cur,true)}else{bcTry=0;showNow('지금 이 방송에 연결할 수 없어요');au.pause()}return}
   if(skips>=5||!list.length){skips=0;showNow('연결이 안 돼요. 다른 방송을 골라 주세요');au.pause();return}
   skips++;toast(`"${cur.name}" 연결이 안 돼서 다음 방송으로 넘어가요`);step(1,true);
 }
-function step(d,auto){if(!list.length)return;const i=idx<0?0:(idx+d+list.length)%list.length;playStation(list[i],auto)}
-function toggle(){if(!cur){if(list.length)playStation(list[0]);return}if(au.paused){if(!au.src)au.src=cur.url;au.play().catch(()=>fail())}else au.pause()}
+function step(d,auto){if(document.body.classList.contains('bc')){const P=fm.filter(x=>x.p);if(!P.length)return;const j=P.findIndex(x=>cur&&cur.id==='bc_'+x.n);playFm(P[j<0?0:(j+d+P.length)%P.length]);return}if(!list.length)return;const i=idx<0?0:(idx+d+list.length)%list.length;playStation(list[i],auto)}
+function toggle(){if(!cur){if(document.body.classList.contains('bc')){step(0);return}if(list.length)playStation(list[0]);return}if(au.paused){if(cur.bc){playStation(cur);return}if(!au.src)au.src=cur.url;au.play().catch(()=>fail())}else au.pause()}
 
-au.addEventListener('playing',()=>{skips=0;clearTimeout(stallT);showNow()});
+au.addEventListener('playing',()=>{skips=0;bcTry=0;clearTimeout(stallT);showNow()});
 au.addEventListener('pause',()=>showNow());
 au.addEventListener('waiting',()=>showNow('버퍼링 중…'));
 au.addEventListener('error',()=>{if(au.src)fail()});
@@ -236,12 +245,14 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const q=$('q').va
   catch(err){$('info').textContent='검색하지 못했어요. 인터넷 연결을 확인해 주세요.'}});
 if('mediaSession'in navigator){const ms=navigator.mediaSession;ms.setActionHandler('play',toggle);ms.setActionHandler('pause',()=>au.pause());try{ms.setActionHandler('nexttrack',()=>step(1));ms.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
 addEventListener('resize',moveNeedle);
-const KBS='https://onair.kbs.co.kr',MBC='https://mini.imbc.com',SBS='https://www.sbs.co.kr/radio/gorealra.html';
-const FM0=[['KBS 1라디오','97.3','뉴스·시사',KBS],['KBS 해피FM','106.1','2라디오 · 성인가요, 7080',KBS],['KBS 3라디오','104.9','',KBS],['KBS 1FM','93.1','클래식',KBS],['KBS 2FM','89.1','쿨FM',KBS],['MBC 표준FM','95.9','',MBC],['MBC FM4U','91.9','배철수의 음악캠프 (올드팝)',MBC],['CBS 음악FM','93.9','음악방송 탭 → 한국 방송에서 바로 재생',''],['SBS 러브FM','103.5','고릴라 앱 필요',SBS],['SBS 파워FM','107.7','고릴라 앱 필요',SBS]].map(([n,f,m,u])=>({n,f,m,u}));
-let fm=ls.get('st',FM0);
-function drawFm(){$('fm').innerHTML=fm.length?fm.map((x,i)=>`<li style="grid-template-columns:72px minmax(0,1fr) ${x.u?'48px ':''}40px"><div class="fq">${esc(x.f)}</div><div><b>${esc(x.n)}</b>${x.m?`<span style="display:block;font-size:14px;color:var(--mut)">${esc(x.m)}</span>`:''}</div>${x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 듣기">▶</a>`:''}<button class="fav" style="width:40px;font-size:18px" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>'}
-$('fm').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const x=fm[+b.dataset.d];fm.splice(+b.dataset.d,1);ls.set('st',fm);drawFm();toast(`${x.n}을(를) 뺐어요`)});
-$('fmf').addEventListener('submit',e=>{e.preventDefault();const n=$('fmN').value.trim(),f=$('fmQ').value.trim();if(!n||!f){toast('방송 이름과 주파수를 둘 다 적어 주세요');return}fm.push({n,f,m:''});ls.set('st',fm);$('fmN').value='';$('fmQ').value='';drawFm()});
+const MBC='https://mini.imbc.com';
+const FM0=[['KBS 1라디오','97.3','뉴스·시사',{k:21}],['KBS 해피FM','106.1','2라디오 · 성인가요, 7080',{k:22}],['KBS 3라디오','104.9','',{k:23}],['KBS 1FM','93.1','클래식',{k:24}],['KBS 2FM','89.1','쿨FM',{k:25}],['SBS 러브FM','103.5','',{s:'lovepc/lovefm'}],['SBS 파워FM','107.7','',{s:'powerpc/powerfm'}],['CBS 음악FM','93.9','',{rb:'CBS 음악 FM'}],['MBC 표준FM','95.9','MBC는 공식 플레이어 창으로 열려요',null,MBC],['MBC FM4U','91.9','배철수의 음악캠프 (올드팝) · 공식 플레이어 창',null,MBC]].map(([n,f,m,p,u])=>({n,f,m,p,u}));
+let fm=ls.get('st2',FM0);
+function playFm(x){if(!x||!x.p)return;bcTry=0;playStation({id:'bc_'+x.n,name:x.n+' '+x.f,bc:x.p,logo:''})}
+function markFm(){document.querySelectorAll('#fm li').forEach(li=>li.classList.toggle('cur',!!(cur&&cur.id==='bc_'+li.dataset.n)))}
+function drawFm(){$('fm').innerHTML=fm.length?fm.map((x,i)=>`<li data-n="${esc(x.n)}" style="grid-template-columns:72px minmax(0,1fr) ${x.p||x.u?'48px ':''}40px"><div class="fq">${esc(x.f)}</div><button class="pick" ${x.p?`data-p="${i}"`:''}><b>${esc(x.n)}</b>${x.m?`<span>${esc(x.m)}</span>`:''}</button>${x.p?`<button class="go" data-p="${i}" aria-label="${esc(x.n)} 듣기" style="border:0">▶</button>`:x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 공식 플레이어 열기">↗</a>`:''}<button class="fav" style="width:40px;font-size:18px" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>';markFm()}
+$('fm').addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){playFm(fm[+p.dataset.p]);return}const b=e.target.closest('[data-d]');if(!b)return;const x=fm[+b.dataset.d];fm.splice(+b.dataset.d,1);ls.set('st2',fm);drawFm();toast(`${x.n}을(를) 뺐어요`)});
+$('fmf').addEventListener('submit',e=>{e.preventDefault();const n=$('fmN').value.trim(),f=$('fmQ').value.trim();if(!n||!f){toast('방송 이름과 주파수를 둘 다 적어 주세요');return}fm.push({n,f,m:''});ls.set('st2',fm);$('fmN').value='';$('fmQ').value='';drawFm()});
 function setTab(t){document.body.classList.toggle('bc',t==='bc');$('tB').setAttribute('aria-selected',t==='bc');$('tM').setAttribute('aria-selected',t!=='bc');ls.set('tab',t);if(t!=='bc')moveNeedle()}
 $('tB').onclick=()=>setTab('bc');$('tM').onclick=()=>setTab('mu');
 drawFm();
