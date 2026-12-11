@@ -188,7 +188,7 @@ async function load(c){
   $('info').textContent='방송국을 찾는 중…';$('list').innerHTML='';
   const seen=new Map();let ok=false;
   await Promise.all(C.q.map(async q=>{
-    const p=new URLSearchParams({...q,hidebroken:'true',order:'clickcount',reverse:'true',limit:'60'});
+    const p=new URLSearchParams({...q,hidebroken:'true',order:'clickcount',reverse:'true',limit:'100'});
     if(httpsOnly)p.set('is_https','true');
     try{const d=await api('/json/stations/search?'+p);ok=true;for(const s of d)if(usable(s)&&fits(s,C)&&!seen.has(s.stationuuid))seen.set(s.stationuuid,s)}catch(e){}
   }));
@@ -265,8 +265,8 @@ $('sleep').onclick=()=>{sl=(sl+1)%SL.length;sleepAt=SL[sl]?Date.now()+SL[sl]*6e4
 function tick(){if(!sleepAt){$('sleepLbl').textContent='';return}const m=Math.ceil((sleepAt-Date.now())/6e4);if(m<=0){au.pause();sleepAt=0;sl=0;$('sleep').classList.remove('on');$('sleep').textContent='취침 타이머';$('sleepLbl').textContent='';return}$('sleepLbl').textContent=`${m}분 뒤 꺼짐`}
 setInterval(tick,15000);
 $('sf').addEventListener('submit',async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;$('info').textContent='찾는 중…';
-  const p=new URLSearchParams({name:q,hidebroken:'true',order:'clickcount',reverse:'true',limit:'60'});if(httpsOnly)p.set('is_https','true');
-  const p2=new URLSearchParams({tag:q.toLowerCase(),hidebroken:'true',order:'clickcount',reverse:'true',limit:'60'});if(httpsOnly)p2.set('is_https','true');
+  const p=new URLSearchParams({name:q,hidebroken:'true',order:'clickcount',reverse:'true',limit:'100'});if(httpsOnly)p.set('is_https','true');
+  const p2=new URLSearchParams({tag:q.toLowerCase(),hidebroken:'true',order:'clickcount',reverse:'true',limit:'100'});if(httpsOnly)p2.set('is_https','true');
   try{const [a,b]=await Promise.all([api('/json/stations/search?'+p),api('/json/stations/search?'+p2).catch(()=>[])]);const m=new Map();for(const s of [...a,...b])if(usable(s))m.set(s.stationuuid,s);
     list=[...m.values()].sort((x,y)=>y.clickcount-x.clickcount).slice(0,80).map(slim);document.querySelectorAll('.ch').forEach(b=>b.setAttribute('aria-pressed','false'));render();$('info').textContent=`"${q}" 검색 결과 ${list.length}곳`}
   catch(err){$('info').textContent='검색하지 못했어요. 인터넷 연결을 확인해 주세요.'}});
@@ -298,7 +298,7 @@ async function openSch(x){const k=kst();$('schT').textContent=x.n+' 오늘 편�
  let rows=[];try{
  if(x.p&&x.p.k){const j=await (await fetch(KS+'weekly?rtype=json&local_station_code=00&channel_code='+x.p.k+'&program_planned_date_from='+k.ymd+'&program_planned_date_to='+k.ymd)).json();rows=((j[0]&&j[0].schedules)||[]).map(p=>({s:+p.program_planned_start_time.slice(0,4),e:+p.program_planned_end_time.slice(0,4),t:(p.program_title||'').trim()}))}
  else{await mbcGet();rows=mbcDay(MBCCH[x.n],k.dow)}}catch(e){}
- rows=rows.filter(r=>r.t&&!/캠페인|스폿|홍보|^여기는/.test(r.t));const m=[];for(const r of rows){const l=m[m.length-1];if(l&&l.t===r.t&&r.s<=l.e+5)l.e=Math.max(l.e,r.e);else m.push({...r})}
+ rows=rows.filter(r=>r.t&&!/캠페인|스폿|홍보|^여기는/.test(r.t));const m=[];for(const r of rows){const l=m[m.length-1];const mn=v=>Math.floor(v/100)*60+v%100;if(l&&l.t===r.t&&mn(r.s)<=mn(l.e)+5)l.e=Math.max(l.e,r.e);else m.push({...r})}
  if(!m.length){$('schI').textContent='편성표를 가져오지 못했어요. 잠시 뒤 다시 눌러 주세요.';return}
  $('schI').textContent='';const ci=m.reduce((a,r,i)=>r.s<=k.hm?i:a,-1);
  $('schL').innerHTML=m.map((r,i)=>{const h=Math.floor(r.s/100)%24,mm=String(r.s%100).padStart(2,'0');return `<li class="${i===ci?'cur':i<ci?'past':''}"><span class="tm">${h}:${mm}</span><span class="pt">${i===ci?'지금 ▸ ':''}${esc(r.t)}</span></li>`}).join('');
