@@ -136,7 +136,6 @@ main{padding-top:10px}
 {
 const API=['https://all.api.radio-browser.info','https://de1.api.radio-browser.info','https://de2.api.radio-browser.info','https://fi1.api.radio-browser.info'];
 const CH=[
- {id:'kr7080',name:'7080 가요',q:[{tag:'7080'},{name:'7080'},{tag:'korean oldies'},{tag:'가요'},{countrycode:'KR',tag:'oldies'},{countrycode:'KR',tag:'ballad'},{countrycode:'KR',tag:'retro'},{tag:'korean music'},{countrycode:'KR',tag:'city pop'},{name:'oldpop'}]},
  {id:'kr',name:'한국 방송',q:[{countrycode:'KR'}]},
  {id:'pop70',name:'올드팝 60·70',q:[{tag:'70s'},{tag:'60s'},{tag:'classic hits'}]},
  {id:'pop80',name:'80년대 팝',q:[{tag:'80s'},{tag:'80s hits'}]},
@@ -149,7 +148,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('r7_'+k);return v==null?d:JS
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const httpsOnly=location.protocol==='https:';
 const canHls=!!document.createElement('audio').canPlayType('application/vnd.apple.mpegurl');
-let favs=ls.get('favs',[]),ch=ls.get('ch','kr7080');if(ch==='trot')ch='kr7080';let _x,list=[],idx=-1,cur=ls.get('last',null),skips=0,sleepAt=0,stallT=0;
+let favs=ls.get('favs',[]),ch=ls.get('ch','pop70');if(ch==='trot'||ch==='kr7080')ch='pop70';let _x,list=[],idx=-1,cur=ls.get('last',null),skips=0,sleepAt=0,stallT=0;
 const au=new Audio();au.preload='none';
 
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
