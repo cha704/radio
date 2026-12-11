@@ -119,7 +119,7 @@ body.bc .dial,body.bc #music{display:none}body:not(.bc) .memo{display:none}
 {
 const API=['https://all.api.radio-browser.info','https://de1.api.radio-browser.info','https://de2.api.radio-browser.info','https://fi1.api.radio-browser.info'];
 const CH=[
- {id:'kr7080',name:'7080 가요',q:[{tag:'7080'},{name:'7080'},{tag:'korean oldies'},{tag:'가요'},{countrycode:'KR',tag:'oldies'},{countrycode:'KR',tag:'ballad'},{countrycode:'KR',tag:'retro'}]},
+ {id:'kr7080',name:'7080 가요',q:[{tag:'7080'},{name:'7080'},{tag:'korean oldies'},{tag:'가요'},{countrycode:'KR',tag:'oldies'},{countrycode:'KR',tag:'ballad'},{countrycode:'KR',tag:'retro'},{tag:'korean music'},{countrycode:'KR',tag:'city pop'},{name:'oldpop'}]},
  {id:'trot',name:'트로트',q:[{tag:'trot'},{tag:'트로트'},{tag:'trot music'},{name:'trot'}]},
  {id:'kr',name:'한국 방송',q:[{countrycode:'KR'}]},
  {id:'pop70',name:'올드팝 60·70',q:[{tag:'70s'},{tag:'60s'},{tag:'classic hits'}]},
@@ -144,17 +144,19 @@ async function api(path){
   }
   throw new Error('net');
 }
+function hostOf(u){try{return new URL(u).hostname}catch(e){return ''}}
 function usable(s){
   const u=s.url_resolved||s.url||'';
   if(!u||s.lastcheckok===0)return false;
   if(httpsOnly&&!u.startsWith('https:'))return false;
   if(s.hls===1&&!canHls)return false;
+  if(/(^|\.)(kbs|sbs)\.co\.kr$/.test(hostOf(u))||/\bTV\b|TV-/i.test(s.name))return false;
   return true;
 }
 async function load(c){
   const C=CH.find(x=>x.id===c)||CH[0];
   if(C.id==='fav'){list=favs.slice();render();return}
-  const key='cache_'+C.id,cached=ls.get(key,null);
+  const key='cache2_'+C.id,cached=ls.get(key,null);
   if(cached&&Date.now()-cached.t<6*36e5){list=cached.d;render();return}
   $('info').textContent='방송국을 찾는 중…';$('list').innerHTML='';
   const seen=new Map();let ok=false;
@@ -235,7 +237,7 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const q=$('q').va
 if('mediaSession'in navigator){const ms=navigator.mediaSession;ms.setActionHandler('play',toggle);ms.setActionHandler('pause',()=>au.pause());try{ms.setActionHandler('nexttrack',()=>step(1));ms.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
 addEventListener('resize',moveNeedle);
 const KBS='https://onair.kbs.co.kr',MBC='https://mini.imbc.com',SBS='https://www.sbs.co.kr/radio/gorealra.html';
-const FM0=[['KBS 1라디오','97.3','뉴스·시사',KBS],['KBS 해피FM','106.1','2라디오 · 성인가요, 7080',KBS],['KBS 3라디오','104.9','',KBS],['KBS 1FM','93.1','클래식',KBS],['KBS 2FM','89.1','쿨FM',KBS],['MBC 표준FM','95.9','',MBC],['MBC FM4U','91.9','배철수의 음악캠프 (올드팝)',MBC],['SBS 러브FM','103.5','고릴라 앱 필요',SBS],['SBS 파워FM','107.7','고릴라 앱 필요',SBS]].map(([n,f,m,u])=>({n,f,m,u}));
+const FM0=[['KBS 1라디오','97.3','뉴스·시사',KBS],['KBS 해피FM','106.1','2라디오 · 성인가요, 7080',KBS],['KBS 3라디오','104.9','',KBS],['KBS 1FM','93.1','클래식',KBS],['KBS 2FM','89.1','쿨FM',KBS],['MBC 표준FM','95.9','',MBC],['MBC FM4U','91.9','배철수의 음악캠프 (올드팝)',MBC],['CBS 음악FM','93.9','음악방송 탭 → 한국 방송에서 바로 재생',''],['SBS 러브FM','103.5','고릴라 앱 필요',SBS],['SBS 파워FM','107.7','고릴라 앱 필요',SBS]].map(([n,f,m,u])=>({n,f,m,u}));
 let fm=ls.get('st',FM0);
 function drawFm(){$('fm').innerHTML=fm.length?fm.map((x,i)=>`<li style="grid-template-columns:72px minmax(0,1fr) ${x.u?'48px ':''}40px"><div class="fq">${esc(x.f)}</div><div><b>${esc(x.n)}</b>${x.m?`<span style="display:block;font-size:14px;color:var(--mut)">${esc(x.m)}</span>`:''}</div>${x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 듣기">▶</a>`:''}<button class="fav" style="width:40px;font-size:18px" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>'}
 $('fm').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const x=fm[+b.dataset.d];fm.splice(+b.dataset.d,1);ls.set('st',fm);drawFm();toast(`${x.n}을(를) 뺐어요`)});
