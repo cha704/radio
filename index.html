@@ -73,6 +73,23 @@ li .logo{width:48px;height:48px;background:var(--line);color:var(--body);font-si
 body.bc .dial,body.bc #music{display:none}body:not(.bc) .memo{display:none}
 .go{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;background:var(--body);color:#fff;text-decoration:none;font-size:20px}
 .memo{margin-top:4px}.memo h2{font:400 24px "Do Hyeon",sans-serif;margin:0 0 4px}.fq{font:400 26px "Do Hyeon",sans-serif;color:var(--body);text-align:center}:root[data-theme=dark] .fq{color:#f39aa6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fq{color:#f39aa6}}#fm li{grid-template-columns:72px minmax(0,1fr) 48px}
+@media(max-width:600px){
+.top{padding:calc(env(safe-area-inset-top) + 8px) 12px 10px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+.top .wrap>h1{grid-column:1;grid-row:1;font-size:23px;margin:0 0 8px}
+.top .wrap>.row2{grid-column:2;grid-row:1;margin:0 0 8px;flex-wrap:nowrap;gap:6px}
+.row2 .pill{min-height:40px;padding:0 11px;font-size:14px}
+.top .wrap>.tabs,.top .wrap>.dial{grid-column:1/-1}
+.tabs{margin:0 0 8px}.tab{min-height:44px;font-size:19px}
+.top .wrap>.now{grid-column:1;margin-top:8px;grid-template-columns:44px minmax(0,1fr);gap:9px}
+.now .logo{width:44px;height:44px;font-size:20px;border-radius:10px}
+.nm{font-size:19px}.st{font-size:13px}
+.top .wrap>.ctl{grid-column:2;margin-top:8px;gap:6px}
+.b{min-width:44px;height:44px;padding:0}.b svg{width:22px;height:22px}
+.play{width:56px;height:56px}.play svg{width:28px;height:28px}
+.memo h2,.memo>.info{display:none}
+main{padding-top:10px}
+}
 .help{margin-top:22px;font-size:15px;color:var(--mut)}
 .help summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 </style>
