@@ -73,7 +73,15 @@ li .logo{width:48px;height:48px;background:var(--line);color:var(--body);font-si
 body.bc .dial,body.bc #music{display:none}body:not(.bc) .memo{display:none}
 .go{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;background:var(--body);color:#fff;text-decoration:none;font-size:20px}
 .memo{margin-top:4px}.memo h2{font:400 24px "Do Hyeon",sans-serif;margin:0 0 4px}.fq{font:400 26px "Do Hyeon",sans-serif;color:var(--body);text-align:center}:root[data-theme=dark] .fq{color:#f39aa6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fq{color:#f39aa6}}#fm li{grid-template-columns:72px minmax(0,1fr) 48px}
+.pick span.on{color:var(--acc);font-weight:700}
+.sb{display:grid;place-items:center;height:44px;border-radius:12px;border:2px solid var(--body);background:none;color:var(--body);font:400 17px "Do Hyeon",sans-serif;text-decoration:none;padding:0}
+:root[data-theme=dark] .sb{border-color:#f39aa6;color:#f39aa6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sb{border-color:#f39aa6;color:#f39aa6}}
+.sheet{position:fixed;inset:0;background:#0008;z-index:8;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.sheet .box{background:var(--bg);width:100%;max-width:640px;max-height:85vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px)}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.sheet .hd b{font:400 24px "Do Hyeon",sans-serif}.sheet .hd button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--body);color:#fff;font-size:18px}
+#schL{overflow-y:auto;gap:6px}#schL li{grid-template-columns:70px minmax(0,1fr);padding:10px 12px;gap:10px}#schL li.past{opacity:.5}#schL .tm{font:400 22px "Do Hyeon",sans-serif;color:var(--mut)}#schL li.cur .tm{color:var(--acc)}#schL .pt{font-size:18px;font-weight:700}
 @media(max-width:600px){
+#fm li{column-gap:6px!important;padding-left:4px}#fm .fq{font-size:21px}
 .top{padding:calc(env(safe-area-inset-top) + 8px) 12px 10px}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
 .top .wrap>h1{grid-column:1;grid-row:1;font-size:23px;margin:0 0 8px}
@@ -121,7 +129,7 @@ main{padding-top:10px}
 </div>
   <section class="memo">
     <h2>방송국</h2>
-    <p class="info">방송 이름이나 ▶를 누르면 위에서 바로 나와요. MBC는 ↗를 누르면 공식 플레이어 창이 열려요. 주파수는 서울 기준이라 폰 FM 앱이나 집 라디오에서 맞출 때 보시면 돼요.</p>
+    <p class="info">방송 이름이나 ▶를 누르면 위에서 바로 나와요. MBC는 ↗를 누르면 공식 플레이어 창이 열려요. "편성표"를 누르면 오늘 방송 순서가 나와요. 주파수는 서울 기준이라 폰 FM 앱이나 집 라디오에서 맞출 때 보시면 돼요.</p>
     <ul id="fm"></ul>
     <form class="search" id="fmf" style="margin-top:10px"><input id="fmN" placeholder="메모할 방송 (예: TBS 95.1)" aria-label="방송 이름"><input id="fmQ" inputmode="decimal" placeholder="91.9" aria-label="주파수" style="flex:0 0 92px"><button>추가</button></form>
   </section>
@@ -131,16 +139,16 @@ main{padding-top:10px}
     <p>즐겨찾기와 마지막 채널은 이 폰에만 저장되고, 가입이나 로그인은 필요 없습니다.</p>
   </details>
 </div></main>
+<div class="sheet" id="sch" hidden role="dialog" aria-modal="true" aria-labelledby="schT"><div class="box"><div class="hd"><b id="schT">편성표</b><button id="schX">닫기</button></div><p class="info" id="schI"></p><ul id="schL"></ul></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
 const API=['https://all.api.radio-browser.info','https://de1.api.radio-browser.info','https://de2.api.radio-browser.info','https://fi1.api.radio-browser.info'];
 const CH=[
- {id:'kr',name:'한국 방송',q:[{countrycode:'KR'}]},
- {id:'pop70',name:'올드팝 60·70',q:[{tag:'70s'},{tag:'60s'},{tag:'classic hits'}]},
- {id:'pop80',name:'80년대 팝',q:[{tag:'80s'},{tag:'80s hits'}]},
- {id:'oldies',name:'올디스',q:[{tag:'oldies'}]},
- {id:'ballad',name:'발라드·러브송',q:[{tag:'love songs'},{tag:'soft rock'}]},
+ {id:'pop70',name:'올드팝 60·70',q:[{tag:'70s'},{tag:'60s'},{tag:'oldies'},{tag:'classic hits'}],en:1},
+ {id:'pop80',name:'80년대 팝',q:[{tag:'80s'},{tag:'80s hits'}],en:1},
+ {id:'ballad',name:'발라드·러브송',q:[{tag:'love songs'},{tag:'soft rock'},{tag:'easy listening'}],en:1},
+ {id:'kr',name:'한국 기타 방송',q:[{countrycode:'KR'}],kr:1},
  {id:'fav',name:'★ 즐겨찾기',q:[]}
 ];
 const $=id=>document.getElementById(id);
@@ -148,7 +156,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('r7_'+k);return v==null?d:JS
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const httpsOnly=location.protocol==='https:';
 const canHls=!!document.createElement('audio').canPlayType('application/vnd.apple.mpegurl');
-let favs=ls.get('favs',[]),ch=ls.get('ch','pop70');if(ch==='trot'||ch==='kr7080')ch='pop70';let _x,list=[],idx=-1,cur=ls.get('last',null),skips=0,sleepAt=0,stallT=0;
+let favs=ls.get('favs',[]),ch=ls.get('ch','pop70');if(!CH.some(x=>x.id===ch))ch='pop70';let _x,list=[],idx=-1,cur=ls.get('last',null),skips=0,sleepAt=0,stallT=0;
 const au=new Audio();au.preload='none';
 
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -160,6 +168,10 @@ async function api(path){
   throw new Error('net');
 }
 function hostOf(u){try{return new URL(u).hostname}catch(e){return ''}}
+const EN=new Set(['US','GB','CA','AU','IE','NZ']);
+const BAD=/metal|hard rock|classic rock|indie|alt rock|prog|punk|grunge|dance|disco|funk|edm|latin|techno|house|country|jazz|blues|christian|gospel|reggae|hip ?hop|rap\b|electro|trance|news|talk|sport|religio|polka|schlager|italo|arab|turk|greek|hindi|tamil|bollywood|anime|soul|r&b|rnb|club|lounge|chill|ccm|worship|german|french|spanish|español|portug|brasil|mexic|xmas|christmas|old time radio|drama|comedy|classical|piano|underground|new wave|college|rhythmic|\bbeat\b|10s|2010|alternative/i;
+const KBAD=/sinhala|news|뉴스|listen\.?moe|soshi|maestro|big b|kpop|k-pop|hip-hop|christian|ccm|gospel|religio|worship|joy4u|efm|극동|febc|bbs|cpbc|원음|기독|불교|가톨릭|talk|briefing|afn|verthi|베르디|film|ebs|yojosuknam|하늘호수|foreign/i;
+function fits(s,C){const t=s.name+' '+(s.tags||'');if(C.en)return EN.has(s.countrycode)&&!BAD.test(t);if(C.kr)return !KBAD.test(t+' '+(s.language||''));return true}
 function usable(s){
   const u=s.url_resolved||s.url||'';
   if(!u||s.lastcheckok===0)return false;
@@ -171,14 +183,14 @@ function usable(s){
 async function load(c){
   const C=CH.find(x=>x.id===c)||CH[0];
   if(C.id==='fav'){list=favs.slice();render();return}
-  const key='cache2_'+C.id,cached=ls.get(key,null);
+  const key='cache3_'+C.id,cached=ls.get(key,null);
   if(cached&&Date.now()-cached.t<6*36e5){list=cached.d;render();return}
   $('info').textContent='방송국을 찾는 중…';$('list').innerHTML='';
   const seen=new Map();let ok=false;
   await Promise.all(C.q.map(async q=>{
     const p=new URLSearchParams({...q,hidebroken:'true',order:'clickcount',reverse:'true',limit:'60'});
     if(httpsOnly)p.set('is_https','true');
-    try{const d=await api('/json/stations/search?'+p);ok=true;for(const s of d)if(usable(s)&&!seen.has(s.stationuuid))seen.set(s.stationuuid,s)}catch(e){}
+    try{const d=await api('/json/stations/search?'+p);ok=true;for(const s of d)if(usable(s)&&fits(s,C)&&!seen.has(s.stationuuid))seen.set(s.stationuuid,s)}catch(e){}
   }));
   if(!ok&&cached){list=cached.d;render();toast('인터넷이 불안정해 저장된 목록을 보여 줍니다');return}
   const byName=new Map();
@@ -265,10 +277,39 @@ const FM0=[['KBS 1라디오','97.3','뉴스·시사',{k:21}],['KBS 해피FM','10
 let fm=ls.get('st2',FM0);
 function playFm(x){if(!x||!x.p)return;bcTry=0;playStation({id:'bc_'+x.n,name:x.n+' '+x.f,bc:x.p,logo:''})}
 function markFm(){document.querySelectorAll('#fm li').forEach(li=>li.classList.toggle('cur',!!(cur&&cur.id==='bc_'+li.dataset.n)))}
-function drawFm(){$('fm').innerHTML=fm.length?fm.map((x,i)=>`<li data-n="${esc(x.n)}" style="grid-template-columns:72px minmax(0,1fr) ${x.p||x.u?'48px ':''}40px"><div class="fq">${esc(x.f)}</div><button class="pick" ${x.p?`data-p="${i}"`:''}><b>${esc(x.n)}</b>${x.m?`<span>${esc(x.m)}</span>`:''}</button>${x.p?`<button class="go" data-p="${i}" aria-label="${esc(x.n)} 듣기" style="border:0">▶</button>`:x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 공식 플레이어 열기">↗</a>`:''}<button class="fav" style="width:40px;font-size:18px" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>';markFm()}
-$('fm').addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){playFm(fm[+p.dataset.p]);return}const b=e.target.closest('[data-d]');if(!b)return;const x=fm[+b.dataset.d];fm.splice(+b.dataset.d,1);ls.set('st2',fm);drawFm();toast(`${x.n}을(를) 뺐어요`)});
+function drawFm(){const mob=innerWidth<=600;$('fm').innerHTML=fm.length?fm.map((x,i)=>{const k=schKind(x),nt=nowT[x.n];const cols=`${mob?56:72}px minmax(0,1fr) ${x.p||x.u?'48px ':''}${k?(mob?'50px ':'60px '):''}${mob?30:40}px`;
+const sb=k==='u'?`<a class="sb" href="${esc(SCHURL[x.n])}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 편성표 (공식 홈페이지)">편성표</a>`:k?`<button class="sb" data-s="${i}" aria-label="${esc(x.n)} 오늘 편성표">편성표</button>`:'';
+return `<li data-n="${esc(x.n)}" style="grid-template-columns:${cols}"><div class="fq">${esc(x.f)}</div><button class="pick" ${x.p?`data-p="${i}"`:''}><b>${esc(x.n)}</b>${nt?`<span class="on">지금 ▸ ${esc(nt)}</span>`:x.m?`<span>${esc(x.m)}</span>`:''}</button>${x.p?`<button class="go" data-p="${i}" aria-label="${esc(x.n)} 듣기" style="border:0">▶</button>`:x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 공식 플레이어 열기">↗</a>`:''}${sb}<button class="fav" style="width:${mob?30:40}px;font-size:${mob?15:18}px" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`}).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>';markFm()}
+const MBCCH={'MBC 표준FM':'STFM','MBC FM4U':'FM4U'},SBSCH={'lovepc/lovefm':'S08','powerpc/powerfm':'S07'};
+const SCHURL={'SBS 러브FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Love','SBS 파워FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Power','CBS 음악FM':'https://www.cbs.co.kr/schedule?type=musicFm'};
+function schKind(x){if(x.p&&x.p.k)return 'k';if(MBCCH[x.n])return 'm';if(SCHURL[x.n])return 'u';return ''}
+const nowT={};let mbcD=null,nowAt=0;
+function kst(){const o={};for(const p of new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'}).formatToParts(new Date()))o[p.type]=p.value;return{ymd:o.year+o.month+o.day,hm:+(o.hour+o.minute),dow:o.weekday}}
+const KS='https://static.api.kbs.co.kr/mediafactory/v1/schedule/';
+async function mbcGet(){if(!mbcD||Date.now()-mbcD.t>3*36e5){const j=await (await fetch('https://miniunit.imbc.com/Schedule?rtype=json')).json();mbcD={t:Date.now(),P:j.Programs||[]}}return mbcD.P}
+function addM(hm,m){const h=Math.floor(hm/100),mi=hm%100+m;return (h+Math.floor(mi/60))*100+mi%60}
+function mbcDay(c,dow){return (mbcD?mbcD.P:[]).filter(p=>p.Channel===c&&p.LiveDays===dow).map(p=>({s:+p.StartTime,e:addM(+p.StartTime,+p.RunningTime||0),t:(p.ProgramTitle||'').trim()})).sort((a,b)=>a.s-b.s)}
+async function refreshNow(force){if(!force&&Date.now()-nowAt<4*6e4)return;nowAt=Date.now();const k=kst(),jobs=[];
+ for(const x of fm){if(x.p&&x.p.k)jobs.push(fetch(KS+'onair_now?rtype=json&local_station_code=00&channel_code='+x.p.k).then(r=>r.json()).then(j=>{const a=j&&j[0]&&j[0].schedules||[];if(a[0])nowT[x.n]=a[0].program_title}).catch(()=>{}))}
+ if(fm.some(x=>MBCCH[x.n]))jobs.push(mbcGet().then(()=>{for(const x of fm){const c=MBCCH[x.n];if(!c)continue;const d=mbcDay(c,k.dow),n=d.filter(p=>p.s<=k.hm).pop();if(n)nowT[x.n]=n.t}}).catch(()=>{}));
+ if(fm.some(x=>x.p&&x.p.s))jobs.push(fetch('https://apis.sbs.co.kr/play-api/1.0/onair/channels').then(r=>r.json()).then(j=>{for(const x of fm){if(!x.p||!x.p.s)continue;const c=(j.list||[]).find(l=>l.channelid===SBSCH[x.p.s]);if(c&&c.title)nowT[x.n]=c.title}}).catch(()=>{}));
+ await Promise.all(jobs);drawFm()}
+async function openSch(x){const k=kst();$('schT').textContent=x.n+' 오늘 편성표';$('schI').textContent='불러오는 중…';$('schL').innerHTML='';$('sch').hidden=false;$('schX').focus();
+ let rows=[];try{
+ if(x.p&&x.p.k){const j=await (await fetch(KS+'weekly?rtype=json&local_station_code=00&channel_code='+x.p.k+'&program_planned_date_from='+k.ymd+'&program_planned_date_to='+k.ymd)).json();rows=((j[0]&&j[0].schedules)||[]).map(p=>({s:+p.program_planned_start_time.slice(0,4),e:+p.program_planned_end_time.slice(0,4),t:(p.program_title||'').trim()}))}
+ else{await mbcGet();rows=mbcDay(MBCCH[x.n],k.dow)}}catch(e){}
+ rows=rows.filter(r=>r.t&&!/캠페인|스폿|홍보|^여기는/.test(r.t));const m=[];for(const r of rows){const l=m[m.length-1];if(l&&l.t===r.t&&r.s<=l.e+5)l.e=Math.max(l.e,r.e);else m.push({...r})}
+ if(!m.length){$('schI').textContent='편성표를 가져오지 못했어요. 잠시 뒤 다시 눌러 주세요.';return}
+ $('schI').textContent='';const ci=m.reduce((a,r,i)=>r.s<=k.hm?i:a,-1);
+ $('schL').innerHTML=m.map((r,i)=>{const h=Math.floor(r.s/100)%24,mm=String(r.s%100).padStart(2,'0');return `<li class="${i===ci?'cur':i<ci?'past':''}"><span class="tm">${h}:${mm}</span><span class="pt">${i===ci?'지금 ▸ ':''}${esc(r.t)}</span></li>`}).join('');
+ const c=$('schL').children[Math.max(ci,0)];if(c)c.scrollIntoView({block:'center'})}
+$('schX').onclick=()=>{$('sch').hidden=true};$('sch').addEventListener('click',e=>{if(e.target.id==='sch')$('sch').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sch').hidden=true});
+setInterval(()=>{if(document.body.classList.contains('bc')&&!document.hidden)refreshNow()},5*6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('bc'))refreshNow()});
+$('fm').addEventListener('click',e=>{const sb=e.target.closest('[data-s]');if(sb){openSch(fm[+sb.dataset.s]);return}const p=e.target.closest('[data-p]');if(p){playFm(fm[+p.dataset.p]);return}const b=e.target.closest('[data-d]');if(!b)return;const x=fm[+b.dataset.d];fm.splice(+b.dataset.d,1);ls.set('st2',fm);drawFm();toast(`${x.n}을(를) 뺐어요`)});
 $('fmf').addEventListener('submit',e=>{e.preventDefault();const n=$('fmN').value.trim(),f=$('fmQ').value.trim();if(!n||!f){toast('방송 이름과 주파수를 둘 다 적어 주세요');return}fm.push({n,f,m:''});ls.set('st2',fm);$('fmN').value='';$('fmQ').value='';drawFm()});
-function setTab(t){document.body.classList.toggle('bc',t==='bc');$('tB').setAttribute('aria-selected',t==='bc');$('tM').setAttribute('aria-selected',t!=='bc');ls.set('tab',t);if(t!=='bc')moveNeedle()}
+function setTab(t){document.body.classList.toggle('bc',t==='bc');$('tB').setAttribute('aria-selected',t==='bc');$('tM').setAttribute('aria-selected',t!=='bc');ls.set('tab',t);if(t!=='bc')moveNeedle();else refreshNow()}
 $('tB').onclick=()=>setTab('bc');$('tM').onclick=()=>setTab('mu');
 drawFm();
 drawChs();load(ch);showNow();setTab(ls.get('tab','mu'));
