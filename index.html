@@ -73,7 +73,7 @@ li .logo{width:48px;height:48px;background:var(--line);color:var(--body);font-si
 body.bc .dial,body.bc #music{display:none}body:not(.bc) .memo{display:none}
 .go{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;background:var(--body);color:#fff;text-decoration:none;font-size:20px}
 .memo{margin-top:4px}.memo h2{font:400 24px "Do Hyeon",sans-serif;margin:0 0 4px}.fq{font:400 26px "Do Hyeon",sans-serif;color:var(--body);text-align:center}:root[data-theme=dark] .fq{color:#f39aa6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fq{color:#f39aa6}}#fm li{grid-template-columns:72px minmax(0,1fr) 48px}
-.pick span.on{color:var(--acc);font-weight:700}
+.fqs{display:none}.pick span.on{color:var(--acc);font-weight:700}
 .sb{display:grid;place-items:center;height:44px;border-radius:12px;border:2px solid var(--body);background:none;color:var(--body);font:400 17px "Do Hyeon",sans-serif;text-decoration:none;padding:0}
 :root[data-theme=dark] .sb{border-color:#f39aa6;color:#f39aa6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sb{border-color:#f39aa6;color:#f39aa6}}
 .sheet{position:fixed;inset:0;background:#0008;z-index:8;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
@@ -81,7 +81,12 @@ body.bc .dial,body.bc #music{display:none}body:not(.bc) .memo{display:none}
 .sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.sheet .hd b{font:400 24px "Do Hyeon",sans-serif}.sheet .hd button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--body);color:#fff;font-size:18px}
 #schL{overflow-y:auto;gap:6px}#schL li{grid-template-columns:70px minmax(0,1fr);padding:10px 12px;gap:10px}#schL li.past{opacity:.5}#schL .tm{font:400 22px "Do Hyeon",sans-serif;color:var(--mut)}#schL li.cur .tm{color:var(--acc)}#schL .pt{font-size:18px;font-weight:700}
 @media(max-width:600px){
-#fm li{column-gap:6px!important;padding-left:4px}#fm .fq{font-size:21px}
+#fm li{column-gap:8px!important;padding:8px 8px 8px 12px}#fm .fq{display:none}
+#fm .pick b,#fm .pick span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}#fm .pick span{font-size:15px;margin-top:2px}
+.fqs{display:block;font-style:normal;font-size:13px;color:var(--mut);font-weight:400;line-height:1.2}
+#fm .sb{font-size:15px}
+.nm,.st{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+.top .wrap>.ctl .b{min-width:38px;height:38px}
 .top{padding:calc(env(safe-area-inset-top) + 8px) 12px 10px}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
 .top .wrap>h1{grid-column:1;grid-row:1;font-size:23px;margin:0 0 8px}
@@ -271,15 +276,15 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const q=$('q').va
     list=[...m.values()].sort((x,y)=>y.clickcount-x.clickcount).slice(0,80).map(slim);document.querySelectorAll('.ch').forEach(b=>b.setAttribute('aria-pressed','false'));render();$('info').textContent=`"${q}" 검색 결과 ${list.length}곳`}
   catch(err){$('info').textContent='검색하지 못했어요. 인터넷 연결을 확인해 주세요.'}});
 if('mediaSession'in navigator){const ms=navigator.mediaSession;ms.setActionHandler('play',toggle);ms.setActionHandler('pause',()=>au.pause());try{ms.setActionHandler('nexttrack',()=>step(1));ms.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
-addEventListener('resize',moveNeedle);
+addEventListener('resize',()=>{moveNeedle();if(typeof drawFm==='function')drawFm()});
 const MBC='https://mini.imbc.com';
 const FM0=[['KBS 1라디오','97.3','뉴스·시사',{k:21}],['KBS 해피FM','106.1','2라디오 · 성인가요, 7080',{k:22}],['KBS 3라디오','104.9','',{k:23}],['KBS 1FM','93.1','클래식',{k:24}],['KBS 2FM','89.1','쿨FM',{k:25}],['SBS 러브FM','103.5','',{s:'lovepc/lovefm'}],['SBS 파워FM','107.7','',{s:'powerpc/powerfm'}],['CBS 음악FM','93.9','',{rb:'CBS 음악 FM'}],['MBC 표준FM','95.9','MBC는 공식 플레이어 창으로 열려요',null,MBC],['MBC FM4U','91.9','배철수의 음악캠프 (올드팝) · 공식 플레이어 창',null,MBC]].map(([n,f,m,p,u])=>({n,f,m,p,u}));
 let fm=ls.get('st2',FM0);
 function playFm(x){if(!x||!x.p)return;bcTry=0;playStation({id:'bc_'+x.n,name:x.n+' '+x.f,bc:x.p,logo:''})}
 function markFm(){document.querySelectorAll('#fm li').forEach(li=>li.classList.toggle('cur',!!(cur&&cur.id==='bc_'+li.dataset.n)))}
-function drawFm(){const mob=innerWidth<=600;$('fm').innerHTML=fm.length?fm.map((x,i)=>{const k=schKind(x),nt=nowT[x.n];const cols=`${mob?56:72}px minmax(0,1fr) ${x.p||x.u?'48px ':''}${k?(mob?'50px ':'60px '):''}${mob?30:40}px`;
+function drawFm(){const mob=innerWidth<=600;$('fm').innerHTML=fm.length?fm.map((x,i)=>{const k=schKind(x),nt=nowT[x.n];const cols=mob?`minmax(0,1fr) ${x.p||x.u?'48px ':''}${k?'54px':''}`:`72px minmax(0,1fr) ${x.p||x.u?'48px ':''}${k?'60px ':''}40px`;
 const sb=k==='u'?`<a class="sb" href="${esc(SCHURL[x.n])}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 편성표 (공식 홈페이지)">편성표</a>`:k?`<button class="sb" data-s="${i}" aria-label="${esc(x.n)} 오늘 편성표">편성표</button>`:'';
-return `<li data-n="${esc(x.n)}" style="grid-template-columns:${cols}"><div class="fq">${esc(x.f)}</div><button class="pick" ${x.p?`data-p="${i}"`:''}><b>${esc(x.n)}</b>${nt?`<span class="on">지금 ▸ ${esc(nt)}</span>`:x.m?`<span>${esc(x.m)}</span>`:''}</button>${x.p?`<button class="go" data-p="${i}" aria-label="${esc(x.n)} 듣기" style="border:0">▶</button>`:x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 공식 플레이어 열기">↗</a>`:''}${sb}<button class="fav" style="width:${mob?30:40}px;font-size:${mob?15:18}px" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`}).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>';markFm()}
+return `<li data-n="${esc(x.n)}" style="grid-template-columns:${cols}"><div class="fq">${esc(x.f)}</div><button class="pick" ${x.p?`data-p="${i}"`:''}><i class="fqs">FM ${esc(x.f)}</i><b>${esc(x.n)}</b>${nt?`<span class="on">지금 ▸ ${esc(nt)}</span>`:x.m?`<span>${esc(x.m)}</span>`:''}</button>${x.p?`<button class="go" data-p="${i}" aria-label="${esc(x.n)} 듣기" style="border:0">▶</button>`:x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 공식 플레이어 열기">↗</a>`:''}${sb}<button class="fav" style="width:40px;font-size:18px${mob?';display:none':''}" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`}).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>';markFm()}
 const MBCCH={'MBC 표준FM':'STFM','MBC FM4U':'FM4U'},SBSCH={'lovepc/lovefm':'S08','powerpc/powerfm':'S07'};
 const SCHURL={'SBS 러브FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Love','SBS 파워FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Power','CBS 음악FM':'https://www.cbs.co.kr/schedule?type=musicFm'};
 function schKind(x){if(x.p&&x.p.k)return 'k';if(MBCCH[x.n])return 'm';if(SCHURL[x.n])return 'u';return ''}
@@ -313,7 +318,7 @@ function setTab(t){document.body.classList.toggle('bc',t==='bc');$('tB').setAttr
 $('tB').onclick=()=>setTab('bc');$('tM').onclick=()=>setTab('mu');
 drawFm();
 drawChs();load(ch);showNow();setTab(ls.get('tab','mu'));
-if(cur)$('nStat').textContent='▶ 를 누르면 지난번 방송을 이어 들어요';
+if(cur)$('nStat').textContent='▶ 누르면 이어 듣기';
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
