@@ -80,7 +80,7 @@ body.bc .dial,body.bc #music{display:none}body:not(.bc) .memo{display:none}
 .sheet .box{background:var(--bg);width:100%;max-width:640px;max-height:85vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px)}
 .sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.sheet .hd b{font:700 24px "Noto Sans KR",system-ui,sans-serif}.sheet .hd button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--body);color:#fff;font-size:18px}
 #schL{overflow-y:auto;gap:6px}#schL li{grid-template-columns:70px minmax(0,1fr);padding:10px 12px;gap:10px}#schL li.past{opacity:.5}#schL .tm{font:700 22px "Noto Sans KR",system-ui,sans-serif;color:var(--mut)}#schL li.cur .tm{color:var(--acc)}#schL .pt{font-size:18px;font-weight:700}
-h1 .ttl{display:flex;align-items:center;gap:8px;letter-spacing:-.02em}h1 .ttl img{width:1.25em;height:1.25em;border-radius:7px;box-shadow:0 0 0 1.5px #e9c98a,0 2px 4px #0005}
+h1 .ttl{white-space:nowrap;display:flex;align-items:center;gap:8px;letter-spacing:-.02em}h1 .ttl img{width:1.25em;height:1.25em;border-radius:7px;box-shadow:0 0 0 1.5px #e9c98a,0 2px 4px #0005}
 .top{background:radial-gradient(#00000038 1.2px,transparent 1.6px) 0 0/7px 7px,linear-gradient(180deg,#821a2c,#5e0f1d);border-bottom:3px solid #c9a35c;box-shadow:0 1px 0 #f3dca4 inset,0 6px 18px #0004}
 .tabs{background:#0000002e;padding:4px;border-radius:14px;box-shadow:inset 0 2px 4px #0006}.tab{background:none;color:#f3dcc0;transition:background .15s}
 .tab[aria-selected=true]{background:linear-gradient(#fff8ec,#ead9bd);color:var(--body);box-shadow:0 2px 0 #b8956a,0 3px 6px #0005}
@@ -97,9 +97,9 @@ h1 .ttl{display:flex;align-items:center;gap:8px;letter-spacing:-.02em}h1 .ttl im
 .top .wrap>.ctl .b{min-width:38px;height:38px}
 .top{padding:calc(env(safe-area-inset-top) + 8px) 12px 10px}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
-.top .wrap>h1{grid-column:1;grid-row:1;font-size:23px;margin:0 0 8px}
+.top .wrap>h1{grid-column:1;grid-row:1;font-size:21px;margin:0 0 8px}
 .top .wrap>.row2{grid-column:2;grid-row:1;margin:0 0 8px;flex-wrap:nowrap;gap:6px}
-.row2 .pill{min-height:40px;padding:0 11px;font-size:14px}
+.row2 .pill{min-height:40px;padding:0 9px;font-size:13.5px;white-space:nowrap}
 .top .wrap>.tabs,.top .wrap>.dial{grid-column:1/-1}
 .tabs{margin:0 0 8px}.tab{min-height:44px;font-size:19px}
 .top .wrap>.now{grid-column:1;margin-top:8px;grid-template-columns:44px minmax(0,1fr);gap:9px}
