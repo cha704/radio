@@ -14,12 +14,12 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 따뜻하고 큼직한, 어르신도 한눈에 쓰는 라디오
    IDEA: 옛날 트랜지스터 라디오의 주파수 다이얼
    PICTURE: 채널 눈금 위를 움직이는 빨간 바늘 + 큰 재생 버튼
-   COLOUR and TYPE: 버건디 몸체, 상아색 다이얼, 청록 포인트 / Do Hyeon + Noto Sans KR
+   COLOUR and TYPE: 버건디 몸체+스피커망, 황동 테, 상아색 다이얼 / Noto Sans KR 하나
    LAYOUT: 위 플레이어(고정), 아래 방송국 목록 한 줄씩 */
 :root{color-scheme:light dark;--bg:light-dark(#f7f1ea,#1a0b0e);--ink:light-dark(#2a1216,#f6ece4);--mut:light-dark(#7d6a66,#b9a5a0);--card:light-dark(#fffdf9,#2a1317);--line:light-dark(#e6d9cf,#43252a);--body:#6e1424;--dial:#f3e6cf;--acc:#14a394}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -30,19 +30,19 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .top{position:sticky;top:0;z-index:5;background:var(--body);color:#fbefe6;padding:calc(env(safe-area-inset-top) + 14px) max(4vw,14px) 16px;box-shadow:0 6px 18px #0004}
 .wrap{max-width:720px;margin:0 auto}
-h1{font:400 30px/1.05 "Do Hyeon",sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font:700 30px/1.05 "Noto Sans KR",system-ui,sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1 small{font:14px "Noto Sans KR";opacity:.8}
 .dial{position:relative;background:var(--dial);color:#4a1a20;border-radius:12px;padding:8px 0 0;box-shadow:inset 0 2px 6px #0003;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .dial::-webkit-scrollbar{display:none}
 .chs{display:flex;gap:0;position:relative;padding:0 6px;background:repeating-linear-gradient(90deg,#4a1a2055 0 1px,transparent 1px 9px) bottom/100% 10px no-repeat;padding-bottom:12px}
-.ch{flex:none;scroll-snap-align:center;border:0;background:none;padding:6px 12px 4px;font:400 20px "Do Hyeon",sans-serif;color:#4a1a20aa;min-height:44px;white-space:nowrap}
+.ch{flex:none;scroll-snap-align:center;border:0;background:none;padding:6px 12px 4px;font:700 20px "Noto Sans KR",system-ui,sans-serif;color:#4a1a20aa;min-height:44px;white-space:nowrap}
 .ch[aria-pressed=true]{color:#b0141f}
 .needle{position:absolute;bottom:0;width:3px;height:100%;background:#d01a24;border-radius:2px;transition:left .35s ease;pointer-events:none;box-shadow:0 0 6px #d01a2499}
 @media(prefers-reduced-motion:reduce){.needle{transition:none}}
 .now{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;margin-top:14px}
-.logo{width:64px;height:64px;border-radius:12px;background:#ffffff22;display:grid;place-items:center;overflow:hidden;font:28px "Do Hyeon"}
+.logo{width:64px;height:64px;border-radius:12px;background:#ffffff22;display:grid;place-items:center;overflow:hidden;font:700 28px "Noto Sans KR",system-ui,sans-serif}
 .logo img{width:100%;height:100%;object-fit:cover;background:#fff}
-.nm{font:400 23px/1.15 "Do Hyeon",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm{font:700 23px/1.15 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st{font-size:14px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}
 .b{border:0;border-radius:999px;background:#ffffff1f;min-width:56px;height:56px;display:grid;place-items:center;font-size:15px;padding:0 14px}
@@ -69,17 +69,25 @@ li .logo{width:48px;height:48px;background:var(--line);color:var(--body);font-si
 .toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom) + 18px);background:#2a1216;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
 .empty{padding:28px 10px;text-align:center;color:var(--mut)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}.tab{border:0;border-radius:12px;min-height:52px;background:#ffffff1a;font:400 22px "Do Hyeon",sans-serif}.tab[aria-selected=true]{background:#fbefe6;color:var(--body)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}.tab{border:0;border-radius:12px;min-height:52px;background:#ffffff1a;font:700 22px "Noto Sans KR",system-ui,sans-serif}.tab[aria-selected=true]{background:#fbefe6;color:var(--body)}
 body.bc .dial,body.bc #music{display:none}body:not(.bc) .memo{display:none}
 .go{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;background:var(--body);color:#fff;text-decoration:none;font-size:20px}
-.memo{margin-top:4px}.memo h2{font:400 24px "Do Hyeon",sans-serif;margin:0 0 4px}.fq{font:400 26px "Do Hyeon",sans-serif;color:var(--body);text-align:center}:root[data-theme=dark] .fq{color:#f39aa6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fq{color:#f39aa6}}#fm li{grid-template-columns:72px minmax(0,1fr) 48px}
+.memo{margin-top:4px}.memo h2{font:700 24px "Noto Sans KR",system-ui,sans-serif;margin:0 0 4px}.fq{font:700 26px "Noto Sans KR",system-ui,sans-serif;color:var(--body);text-align:center}:root[data-theme=dark] .fq{color:#f39aa6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fq{color:#f39aa6}}#fm li{grid-template-columns:72px minmax(0,1fr) 48px}
 .fqs{display:none}.pick span.on{color:var(--acc);font-weight:700}
-.sb{display:grid;place-items:center;height:44px;border-radius:12px;border:2px solid var(--body);background:none;color:var(--body);font:400 17px "Do Hyeon",sans-serif;text-decoration:none;padding:0}
+.sb{display:grid;place-items:center;height:44px;border-radius:12px;border:2px solid var(--body);background:none;color:var(--body);font:700 17px "Noto Sans KR",system-ui,sans-serif;text-decoration:none;padding:0}
 :root[data-theme=dark] .sb{border-color:#f39aa6;color:#f39aa6}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sb{border-color:#f39aa6;color:#f39aa6}}
 .sheet{position:fixed;inset:0;background:#0008;z-index:8;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
 .sheet .box{background:var(--bg);width:100%;max-width:640px;max-height:85vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px)}
-.sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.sheet .hd b{font:400 24px "Do Hyeon",sans-serif}.sheet .hd button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--body);color:#fff;font-size:18px}
-#schL{overflow-y:auto;gap:6px}#schL li{grid-template-columns:70px minmax(0,1fr);padding:10px 12px;gap:10px}#schL li.past{opacity:.5}#schL .tm{font:400 22px "Do Hyeon",sans-serif;color:var(--mut)}#schL li.cur .tm{color:var(--acc)}#schL .pt{font-size:18px;font-weight:700}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.sheet .hd b{font:700 24px "Noto Sans KR",system-ui,sans-serif}.sheet .hd button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--body);color:#fff;font-size:18px}
+#schL{overflow-y:auto;gap:6px}#schL li{grid-template-columns:70px minmax(0,1fr);padding:10px 12px;gap:10px}#schL li.past{opacity:.5}#schL .tm{font:700 22px "Noto Sans KR",system-ui,sans-serif;color:var(--mut)}#schL li.cur .tm{color:var(--acc)}#schL .pt{font-size:18px;font-weight:700}
+h1 .ttl{display:flex;align-items:center;gap:8px;letter-spacing:-.02em}h1 .ttl img{width:1.25em;height:1.25em;border-radius:7px;box-shadow:0 0 0 1.5px #e9c98a,0 2px 4px #0005}
+.top{background:radial-gradient(#00000038 1.2px,transparent 1.6px) 0 0/7px 7px,linear-gradient(180deg,#821a2c,#5e0f1d);border-bottom:3px solid #c9a35c;box-shadow:0 1px 0 #f3dca4 inset,0 6px 18px #0004}
+.tabs{background:#0000002e;padding:4px;border-radius:14px;box-shadow:inset 0 2px 4px #0006}.tab{background:none;color:#f3dcc0;transition:background .15s}
+.tab[aria-selected=true]{background:linear-gradient(#fff8ec,#ead9bd);color:var(--body);box-shadow:0 2px 0 #b8956a,0 3px 6px #0005}
+.now .logo{box-shadow:0 0 0 2px #c9a35c}
+.play{background:radial-gradient(circle at 35% 30%,#fffaf0,#e8d3b0);box-shadow:0 0 0 3px #c9a35c,0 3px 8px #0006}
+.b:not(.play){box-shadow:0 0 0 1.5px #c9a35c99}
+.dial{box-shadow:inset 0 2px 6px #0003,0 0 0 2px #c9a35c}
 @media(max-width:600px){
 #fm li{column-gap:8px!important;padding:8px 8px 8px 12px}#fm .fq{display:none}
 #fm .pick b,#fm .pick span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}#fm .pick span{font-size:15px;margin-top:2px}
@@ -109,7 +117,7 @@ main{padding-top:10px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>주주 라디오 <small id="sleepLbl"></small></h1>
+  <h1><span class="ttl"><img src="icon-192.png" alt="">주주 라디오</span> <small id="sleepLbl"></small></h1>
   <div class="tabs" role="tablist"><button class="tab" id="tB" role="tab">방송국</button><button class="tab" id="tM" role="tab">음악방송</button></div>
   <div class="dial" id="dial"><div class="chs" id="chs"></div><div class="needle" id="needle"></div></div>
   <div class="now">
@@ -279,13 +287,13 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const q=$('q').va
 if('mediaSession'in navigator){const ms=navigator.mediaSession;ms.setActionHandler('play',toggle);ms.setActionHandler('pause',()=>au.pause());try{ms.setActionHandler('nexttrack',()=>step(1));ms.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
 addEventListener('resize',()=>{moveNeedle();if(typeof drawFm==='function')drawFm()});
 const MBC='https://mini.imbc.com';
-const FM0=[['KBS 1라디오','97.3','뉴스·시사',{k:21}],['KBS 해피FM','106.1','2라디오 · 성인가요, 7080',{k:22}],['KBS 3라디오','104.9','',{k:23}],['KBS 1FM','93.1','클래식',{k:24}],['KBS 2FM','89.1','쿨FM',{k:25}],['SBS 러브FM','103.5','',{s:'lovepc/lovefm'}],['SBS 파워FM','107.7','',{s:'powerpc/powerfm'}],['CBS 음악FM','93.9','',{rb:'CBS 음악 FM'}],['EBS FM','104.5','교육방송',{u:'https://ebsonair.ebs.co.kr/fmradiofamilypc/familypc1m/playlist.m3u8'}],['MBC 표준FM','95.9','MBC는 공식 플레이어 창으로 열려요',null,MBC],['MBC FM4U','91.9','배철수의 음악캠프 (올드팝) · 공식 플레이어 창',null,MBC]].map(([n,f,m,p,u])=>({n,f,m,p,u}));
-let fm=ls.get('st2',FM0);if(ls.get('fmv',1)<2){for(const x of FM0)if(!fm.some(y=>y.n===x.n))fm.splice(Math.min(FM0.indexOf(x),fm.length),0,x);ls.set('st2',fm);ls.set('fmv',2)}
+const FM0=[['KBS 1라디오','97.3','뉴스·시사',{k:21}],['KBS 해피FM','106.1','2라디오 · 성인가요, 7080',{k:22}],['KBS 3라디오','104.9','',{k:23}],['KBS 1FM','93.1','클래식',{k:24}],['KBS 2FM','89.1','쿨FM',{k:25}],['SBS 러브FM','103.5','',{s:'lovepc/lovefm'}],['SBS 파워FM','107.7','',{s:'powerpc/powerfm'}],['CBS 음악FM','93.9','',{rb:'CBS 음악 FM'}],['EBS FM','104.5','교육방송',{u:'https://ebsonairiosaod.ebs.co.kr/fmradiobandiaod/bandiappaac/playlist.m3u8'}],['MBC 표준FM','95.9','MBC는 공식 플레이어 창으로 열려요',null,MBC],['MBC FM4U','91.9','배철수의 음악캠프 (올드팝) · 공식 플레이어 창',null,MBC]].map(([n,f,m,p,u])=>({n,f,m,p,u}));
+let fm=ls.get('st2',FM0);if(ls.get('fmv',1)<3){for(const x of FM0){const y=fm.find(y=>y.n===x.n);if(y)y.p=x.p;else fm.splice(Math.min(FM0.indexOf(x),fm.length),0,x)}ls.set('st2',fm);ls.set('fmv',3)}
 function playFm(x){if(!x||!x.p)return;bcTry=0;playStation({id:'bc_'+x.n,name:x.n+' '+x.f,bc:x.p,logo:''})}
 function markFm(){document.querySelectorAll('#fm li').forEach(li=>li.classList.toggle('cur',!!(cur&&cur.id==='bc_'+li.dataset.n)))}
 function drawFm(){const mob=innerWidth<=600;$('fm').innerHTML=fm.length?fm.map((x,i)=>{const k=schKind(x),nt=nowT[x.n];const cols=mob?`minmax(0,1fr) ${x.p||x.u?'48px ':''}${k?'54px':''}`:`72px minmax(0,1fr) ${x.p||x.u?'48px ':''}${k?'60px ':''}40px`;
 const sb=k==='u'?`<a class="sb" href="${esc(SCHURL[x.n])}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 편성표 (공식 홈페이지)">편성표</a>`:k?`<button class="sb" data-s="${i}" aria-label="${esc(x.n)} 오늘 편성표">편성표</button>`:'';
-return `<li data-n="${esc(x.n)}" style="grid-template-columns:${cols}"><div class="fq">${esc(x.f)}</div><button class="pick" ${x.p?`data-p="${i}"`:''}><i class="fqs">FM ${esc(x.f)}</i><b>${esc(x.n)}</b>${nt?`<span class="on">지금 ▸ ${esc(nt)}</span>`:x.m?`<span>${esc(x.m)}</span>`:''}</button>${x.p?`<button class="go" data-p="${i}" aria-label="${esc(x.n)} 듣기" style="border:0">▶</button>`:x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 공식 플레이어 열기">↗</a>`:''}${sb}<button class="fav" style="width:40px;font-size:18px${mob?';display:none':''}" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`}).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>';markFm()}
+return `<li data-n="${esc(x.n)}" style="grid-template-columns:${cols}"><div class="fq">${esc(x.f)}</div><button class="pick" ${x.p?`data-p="${i}"`:''}><i class="fqs">FM ${esc(x.f)}</i><b>${esc(x.n)}</b>${nt?`<span class="on">▸ ${esc(nt)}</span>`:x.m?`<span>${esc(x.m)}</span>`:''}</button>${x.p?`<button class="go" data-p="${i}" aria-label="${esc(x.n)} 듣기" style="border:0">▶</button>`:x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 공식 플레이어 열기">↗</a>`:''}${sb}<button class="fav" style="width:40px;font-size:18px${mob?';display:none':''}" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`}).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>';markFm()}
 const MBCCH={'MBC 표준FM':'STFM','MBC FM4U':'FM4U'},SBSCH={'lovepc/lovefm':'S08','powerpc/powerfm':'S07'};
 const SCHURL={'SBS 러브FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Love','SBS 파워FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Power','CBS 음악FM':'https://www.cbs.co.kr/schedule?type=musicFm','EBS FM':'https://www.ebs.co.kr/schedule?channelCd=RADIO'};
 function schKind(x){if(x.p&&x.p.k)return 'k';if(MBCCH[x.n])return 'm';if(SCHURL[x.n])return 'u';return ''}
@@ -318,7 +326,7 @@ $('fmf').addEventListener('submit',e=>{e.preventDefault();const n=$('fmN').value
 function setTab(t){document.body.classList.toggle('bc',t==='bc');$('tB').setAttribute('aria-selected',t==='bc');$('tM').setAttribute('aria-selected',t!=='bc');ls.set('tab',t);if(t!=='bc')moveNeedle();else refreshNow()}
 $('tB').onclick=()=>setTab('bc');$('tM').onclick=()=>setTab('mu');
 drawFm();
-drawChs();load(ch);showNow();setTab(ls.get('tab','mu'));
+drawChs();load(ch);showNow();setTab('bc');
 if(cur)$('nStat').textContent='▶ 누르면 이어 듣기';
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
