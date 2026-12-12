@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>주주 라디오</title>
 <meta name="description" content="7080 가요와 올드팝을 광고 없이 듣는 인터넷 라디오. 회원가입 없이 채널을 넘기며 듣고 즐겨찾기를 저장합니다.">
-<meta name="theme-color" content="#6e1424">
+<meta name="theme-color" content="#6e1424" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#2e0a10" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -81,12 +81,9 @@ body.bc .dial,body.bc #music{display:none}body:not(.bc) .memo{display:none}
 .sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.sheet .hd b{font:700 24px "Noto Sans KR",system-ui,sans-serif}.sheet .hd button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--body);color:#fff;font-size:18px}
 #schL{overflow-y:auto;gap:6px}#schL li{grid-template-columns:70px minmax(0,1fr);padding:10px 12px;gap:10px}#schL li.past{opacity:.5}#schL .tm{font:700 22px "Noto Sans KR",system-ui,sans-serif;color:var(--mut)}#schL li.cur .tm{color:var(--acc)}#schL .pt{font-size:18px;font-weight:700}
 h1 .ttl{white-space:nowrap;display:flex;align-items:center;gap:8px;letter-spacing:-.02em}h1 .ttl img{width:1.25em;height:1.25em;border-radius:7px;box-shadow:0 0 0 1.5px #e9c98a,0 2px 4px #0005}
-.top{background:radial-gradient(#00000038 1.2px,transparent 1.6px) 0 0/7px 7px,linear-gradient(180deg,#821a2c,#5e0f1d);border-bottom:3px solid #c9a35c;box-shadow:0 1px 0 #f3dca4 inset,0 6px 18px #0004}
+.top{background:var(--body);border-bottom:3px solid #c9a35c;box-shadow:0 4px 12px #0004}
 .tabs{background:#0000002e;padding:4px;border-radius:14px;box-shadow:inset 0 2px 4px #0006}.tab{background:none;color:#f3dcc0;transition:background .15s}
 .tab[aria-selected=true]{background:linear-gradient(#fff8ec,#ead9bd);color:var(--body);box-shadow:0 2px 0 #b8956a,0 3px 6px #0005}
-.now .logo{box-shadow:0 0 0 2px #c9a35c}
-.play{background:radial-gradient(circle at 35% 30%,#fffaf0,#e8d3b0);box-shadow:0 0 0 3px #c9a35c,0 3px 8px #0006}
-.b:not(.play){box-shadow:0 0 0 1.5px #c9a35c99}
 .dial{box-shadow:inset 0 2px 6px #0003,0 0 0 2px #c9a35c}
 @media(max-width:600px){
 #fm li{column-gap:8px!important;padding:8px 8px 8px 12px}#fm .fq{display:none}
@@ -113,21 +110,36 @@ main{padding-top:10px}
 }
 .help{margin-top:22px;font-size:15px;color:var(--mut)}
 .help summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+
+/* D3: 로고 라디오가 녹아든 재생창 (2026-12-12) */
+:root{--wtk:#4a1a2066;--wbg:linear-gradient(#f8ecd6,#efdfc2);--wsh:#c9b08a;--wfz:#b0141f;--wnn:#3a1218;--wpg:#0e7f73;--wnd:#d01a24;--wpb:#14a394;--wpi:#fff;--wr1:#f8ecd6;--wr2:#c9b08a;--wsb:#6e1424;--wsi:#fbefe6;--wglow:none}
+.now{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:12px;background:repeating-linear-gradient(90deg,var(--wtk) 0 1.5px,transparent 1.5px 7px) left 12px bottom 6px/calc(100% - 24px) 9px no-repeat,var(--wbg);border-radius:16px;padding:10px 14px 20px;box-shadow:0 3px 0 var(--wsh),0 5px 10px #0005}
+.np{min-width:0}.np .fz{display:block;font-size:14px;font-weight:700;color:var(--wfz);line-height:1.2}.np .nn{display:block;font-weight:700;font-size:22px;line-height:1.25;color:var(--wnn)}.np .pg{display:block;font-size:16px;font-weight:700;line-height:1.3;color:var(--wpg)}
+.np .fz,.np .nn{text-shadow:var(--wglow)}
+.np .nn,.np .pg{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ndl{position:absolute;bottom:3px;height:20px;width:3px;background:var(--wnd);border-radius:2px;left:50%;transition:left .4s ease}
+.now .play{width:70px;height:70px;min-width:0;padding:0;border-radius:50%;background:var(--wpb);color:var(--wpi);box-shadow:inset 0 -4px 0 #0003,0 0 0 3px var(--wr1),0 0 0 5px var(--wr2)}.now .play svg{width:34px;height:34px}
+.now .ctl{display:flex;flex-direction:column;margin:0;gap:8px}.now .ctl .b{background:var(--wsb);color:var(--wsi);min-width:40px;width:40px;height:40px;padding:0;box-shadow:none}.now .ctl .b svg{width:22px;height:22px}
+:root[data-theme=dark]{--wtk:#ffb54733;--wbg:radial-gradient(ellipse at 50% 55%,#3d2810,#1d1309 80%);--wsh:#0d0905;--wfz:#f0a04b;--wnn:#f3d9ae;--wpg:#e9b765;--wnd:#d9452e;--wpb:#1d1309;--wpi:#f0a04b;--wr1:#5a3d18;--wr2:#2a1c0d;--wsb:#3a2612;--wsi:#e9b765;--wglow:0 0 5px #ff9d2a44}
+:root[data-theme=dark] .top{background:#2e0a10;border-bottom-color:#6d5330}:root[data-theme=dark] .tab{color:#b49c80}:root[data-theme=dark] .tab[aria-selected=true]{background:linear-gradient(#4a3420,#3a2818);color:#f3d9ae;box-shadow:0 2px 0 #1a1008,0 3px 6px #0006}:root[data-theme=dark] .pill{border-color:#ffffff30;color:#d9c8b0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--wtk:#ffb54733;--wbg:radial-gradient(ellipse at 50% 55%,#3d2810,#1d1309 80%);--wsh:#0d0905;--wfz:#f0a04b;--wnn:#f3d9ae;--wpg:#e9b765;--wnd:#d9452e;--wpb:#1d1309;--wpi:#f0a04b;--wr1:#5a3d18;--wr2:#2a1c0d;--wsb:#3a2612;--wsi:#e9b765;--wglow:0 0 5px #ff9d2a44}
+:root:not([data-theme=light]) .top{background:#2e0a10;border-bottom-color:#6d5330}:root:not([data-theme=light]) .tab{color:#b49c80}:root:not([data-theme=light]) .tab[aria-selected=true]{background:linear-gradient(#4a3420,#3a2818);color:#f3d9ae;box-shadow:0 2px 0 #1a1008,0 3px 6px #0006}:root:not([data-theme=light]) .pill{border-color:#ffffff30;color:#d9c8b0}}
+@media(max-width:600px){.top .wrap>.now{grid-column:1/-1;margin-top:4px;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;padding:8px 12px 18px}.now .play{width:62px;height:62px}.now .play svg{width:32px;height:32px}.np .fz{font-size:13px}.np .nn{font-size:19px}.np .pg{font-size:15px}.now .ctl{gap:6px}.now .ctl .b{width:34px;min-width:34px;height:34px}.now .ctl .b svg{width:20px;height:20px}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1><span class="ttl"><img src="icon-192.png" alt="">주주 라디오</span> <small id="sleepLbl"></small></h1>
+  <h1><span class="ttl">주주 라디오</span> <small id="sleepLbl"></small></h1>
   <div class="tabs" role="tablist"><button class="tab" id="tB" role="tab">방송국</button><button class="tab" id="tM" role="tab">음악방송</button></div>
   <div class="dial" id="dial"><div class="chs" id="chs"></div><div class="needle" id="needle"></div></div>
-  <div class="now">
-    <div class="logo" id="nLogo">♪</div>
-    <div><div class="nm" id="nName">채널을 고르고 방송국을 누르세요</div><div class="st" id="nStat">광고 없는 앱 · 회원가입 없음</div></div>
-  </div>
-  <div class="ctl">
-    <button class="b" id="prev" aria-label="이전 방송국"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+  <div class="now" id="now">
     <button class="b play" id="play" aria-label="재생"><svg viewBox="0 0 24 24" id="pIcon"><path d="M8 5v14l11-7z"/></svg></button>
-    <button class="b" id="next" aria-label="다음 방송국"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6h2v12h-2z"/></svg></button>
+    <div class="np"><span class="fz" id="nFq">주주 라디오</span><span class="nn" id="nName">방송국을 골라 주세요</span><span class="pg" id="nStat">아래 목록에서 ▶를 누르세요</span></div>
+    <i class="ndl" id="ndl"></i>
+    <div class="ctl">
+      <button class="b" id="prev" aria-label="이전 방송국"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+      <button class="b" id="next" aria-label="다음 방송국"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6h2v12h-2z"/></svg></button>
+    </div>
   </div>
   <div class="row2">
     <button class="pill" id="sleep">취침 타이머</button>
@@ -230,9 +242,12 @@ function drawChs(){
 function moveNeedle(){const b=document.querySelector(`.ch[data-c="${ch}"]`);if(!b)return;$('needle').style.left=(b.offsetLeft+b.offsetWidth/2-1)+'px';b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
 function pickCh(c){ch=c;ls.set('ch',c);document.querySelectorAll('.ch').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));moveNeedle();load(c)}
 function showNow(state){
-  $('nName').textContent=cur?cur.name:'채널을 고르고 방송국을 누르세요';
-  $('nStat').textContent=state||(cur?(au.paused?'멈춤':'방송 중'):'광고 없는 앱 · 회원가입 없음');
-  $('nLogo').innerHTML=cur?logoHtml(cur):'♪';
+  let fx=null;try{fx=cur&&cur.bc?fm.find(x=>'bc_'+x.n===cur.id):null}catch(e){}
+  const pt=fx&&nowT[fx.n];
+  $('nFq').textContent=fx?'FM '+fx.f:cur?((CH.find(x=>x.id===ch)||{}).name||'음악방송'):'주주 라디오';
+  $('nName').textContent=fx?fx.n:cur?cur.name:'방송국을 골라 주세요';
+  $('nStat').textContent=state||(cur?(pt?'▸ '+pt:(au.paused?'멈춤':'방송 중')):'아래 목록에서 ▶를 누르세요');
+  const fv=fx?parseFloat(fx.f):NaN;$('ndl').style.left=`calc(12px + ${isNaN(fv)?50:Math.max(0,Math.min(100,(fv-88)/20*100))} * (100% - 27px) / 100)`;
   $('pIcon').innerHTML=au.paused?'<path d="M8 5v14l11-7z"/>':'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
   $('play').setAttribute('aria-label',au.paused?'재생':'멈춤');
   $('favBtn').textContent=cur&&isFav(cur)?'★ 즐겨찾기됨':'☆ 즐겨찾기';
@@ -307,7 +322,7 @@ async function refreshNow(force){if(!force&&Date.now()-nowAt<4*6e4)return;nowAt=
  for(const x of fm){if(x.p&&x.p.k)jobs.push(fetch(KS+'onair_now?rtype=json&local_station_code=00&channel_code='+x.p.k).then(r=>r.json()).then(j=>{const a=j&&j[0]&&j[0].schedules||[];if(a[0])nowT[x.n]=a[0].program_title}).catch(()=>{}))}
  if(fm.some(x=>MBCCH[x.n]))jobs.push(mbcGet().then(()=>{for(const x of fm){const c=MBCCH[x.n];if(!c)continue;const d=mbcDay(c,k.dow),n=d.filter(p=>p.s<=k.hm).pop();if(n)nowT[x.n]=n.t}}).catch(()=>{}));
  if(fm.some(x=>x.p&&x.p.s))jobs.push(fetch('https://apis.sbs.co.kr/play-api/1.0/onair/channels').then(r=>r.json()).then(j=>{for(const x of fm){if(!x.p||!x.p.s)continue;const c=(j.list||[]).find(l=>l.channelid===SBSCH[x.p.s]);if(c&&c.title)nowT[x.n]=c.title}}).catch(()=>{}));
- await Promise.all(jobs);drawFm()}
+ await Promise.all(jobs);drawFm();showNow()}
 async function openSch(x){const k=kst();$('schT').textContent=x.n+' 오늘 편성표';$('schI').textContent='불러오는 중…';$('schL').innerHTML='';$('sch').hidden=false;$('schX').focus();
  let rows=[];try{
  if(x.p&&x.p.k){const j=await (await fetch(KS+'weekly?rtype=json&local_station_code=00&channel_code='+x.p.k+'&program_planned_date_from='+k.ymd+'&program_planned_date_to='+k.ymd)).json();rows=((j[0]&&j[0].schedules)||[]).map(p=>({s:+p.program_planned_start_time.slice(0,4),e:+p.program_planned_end_time.slice(0,4),t:(p.program_title||'').trim()}))}
