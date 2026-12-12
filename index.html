@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>추억 라디오</title>
+<title>주주 라디오</title>
 <meta name="description" content="7080 가요와 올드팝을 광고 없이 듣는 인터넷 라디오. 회원가입 없이 채널을 넘기며 듣고 즐겨찾기를 저장합니다.">
 <meta name="theme-color" content="#6e1424">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="추억 라디오">
+<meta name="apple-mobile-web-app-title" content="주주 라디오">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -109,7 +109,7 @@ main{padding-top:10px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>추억 라디오 <small id="sleepLbl"></small></h1>
+  <h1>주주 라디오 <small id="sleepLbl"></small></h1>
   <div class="tabs" role="tablist"><button class="tab" id="tB" role="tab">방송국</button><button class="tab" id="tM" role="tab">음악방송</button></div>
   <div class="dial" id="dial"><div class="chs" id="chs"></div><div class="needle" id="needle"></div></div>
   <div class="now">
@@ -229,11 +229,12 @@ function showNow(state){
   $('play').setAttribute('aria-label',au.paused?'재생':'멈춤');
   $('favBtn').textContent=cur&&isFav(cur)?'★ 즐겨찾기됨':'☆ 즐겨찾기';
   $('favBtn').classList.toggle('on',!!(cur&&isFav(cur)));
-  if('mediaSession'in navigator&&cur){navigator.mediaSession.metadata=new MediaMetadata({title:cur.name,artist:'추억 라디오',album:cur.bc?'방송국':((CH.find(x=>x.id===ch)||{}).name||'')})}
+  if('mediaSession'in navigator&&cur){navigator.mediaSession.metadata=new MediaMetadata({title:cur.name,artist:'주주 라디오',album:cur.bc?'방송국':((CH.find(x=>x.id===ch)||{}).name||'')})}
 }
 async function resolveBc(b){
   if(b.k){const j=await (await fetch('https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/'+b.k)).json();const it=(j.channel_item||[]).find(i=>i.media_type==='radio')||(j.channel_item||[])[0];if(!it)throw 0;return it.service_url}
   if(b.s){const t=(await (await fetch('https://apis.sbs.co.kr/play-api/1.0/livestream/'+b.s+'?protocol=hls&ssl=Y')).text()).trim();if(!/^https?:/.test(t))throw 0;return t}
+  if(b.u)return b.u;
   if(b.rb){const d=await api('/json/stations/search?'+new URLSearchParams({name:b.rb,nameExact:'true',countrycode:'KR',hidebroken:'true'}));const x=d.find(z=>(z.url_resolved||'').startsWith('https'));if(!x)throw 0;return x.url_resolved}
   throw 0;
 }
@@ -278,15 +279,15 @@ $('sf').addEventListener('submit',async e=>{e.preventDefault();const q=$('q').va
 if('mediaSession'in navigator){const ms=navigator.mediaSession;ms.setActionHandler('play',toggle);ms.setActionHandler('pause',()=>au.pause());try{ms.setActionHandler('nexttrack',()=>step(1));ms.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
 addEventListener('resize',()=>{moveNeedle();if(typeof drawFm==='function')drawFm()});
 const MBC='https://mini.imbc.com';
-const FM0=[['KBS 1라디오','97.3','뉴스·시사',{k:21}],['KBS 해피FM','106.1','2라디오 · 성인가요, 7080',{k:22}],['KBS 3라디오','104.9','',{k:23}],['KBS 1FM','93.1','클래식',{k:24}],['KBS 2FM','89.1','쿨FM',{k:25}],['SBS 러브FM','103.5','',{s:'lovepc/lovefm'}],['SBS 파워FM','107.7','',{s:'powerpc/powerfm'}],['CBS 음악FM','93.9','',{rb:'CBS 음악 FM'}],['MBC 표준FM','95.9','MBC는 공식 플레이어 창으로 열려요',null,MBC],['MBC FM4U','91.9','배철수의 음악캠프 (올드팝) · 공식 플레이어 창',null,MBC]].map(([n,f,m,p,u])=>({n,f,m,p,u}));
-let fm=ls.get('st2',FM0);
+const FM0=[['KBS 1라디오','97.3','뉴스·시사',{k:21}],['KBS 해피FM','106.1','2라디오 · 성인가요, 7080',{k:22}],['KBS 3라디오','104.9','',{k:23}],['KBS 1FM','93.1','클래식',{k:24}],['KBS 2FM','89.1','쿨FM',{k:25}],['SBS 러브FM','103.5','',{s:'lovepc/lovefm'}],['SBS 파워FM','107.7','',{s:'powerpc/powerfm'}],['CBS 음악FM','93.9','',{rb:'CBS 음악 FM'}],['EBS FM','104.5','교육방송',{u:'https://ebsonair.ebs.co.kr/fmradiofamilypc/familypc1m/playlist.m3u8'}],['MBC 표준FM','95.9','MBC는 공식 플레이어 창으로 열려요',null,MBC],['MBC FM4U','91.9','배철수의 음악캠프 (올드팝) · 공식 플레이어 창',null,MBC]].map(([n,f,m,p,u])=>({n,f,m,p,u}));
+let fm=ls.get('st2',FM0);if(ls.get('fmv',1)<2){for(const x of FM0)if(!fm.some(y=>y.n===x.n))fm.splice(Math.min(FM0.indexOf(x),fm.length),0,x);ls.set('st2',fm);ls.set('fmv',2)}
 function playFm(x){if(!x||!x.p)return;bcTry=0;playStation({id:'bc_'+x.n,name:x.n+' '+x.f,bc:x.p,logo:''})}
 function markFm(){document.querySelectorAll('#fm li').forEach(li=>li.classList.toggle('cur',!!(cur&&cur.id==='bc_'+li.dataset.n)))}
 function drawFm(){const mob=innerWidth<=600;$('fm').innerHTML=fm.length?fm.map((x,i)=>{const k=schKind(x),nt=nowT[x.n];const cols=mob?`minmax(0,1fr) ${x.p||x.u?'48px ':''}${k?'54px':''}`:`72px minmax(0,1fr) ${x.p||x.u?'48px ':''}${k?'60px ':''}40px`;
 const sb=k==='u'?`<a class="sb" href="${esc(SCHURL[x.n])}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 편성표 (공식 홈페이지)">편성표</a>`:k?`<button class="sb" data-s="${i}" aria-label="${esc(x.n)} 오늘 편성표">편성표</button>`:'';
 return `<li data-n="${esc(x.n)}" style="grid-template-columns:${cols}"><div class="fq">${esc(x.f)}</div><button class="pick" ${x.p?`data-p="${i}"`:''}><i class="fqs">FM ${esc(x.f)}</i><b>${esc(x.n)}</b>${nt?`<span class="on">지금 ▸ ${esc(nt)}</span>`:x.m?`<span>${esc(x.m)}</span>`:''}</button>${x.p?`<button class="go" data-p="${i}" aria-label="${esc(x.n)} 듣기" style="border:0">▶</button>`:x.u?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener" aria-label="${esc(x.n)} 공식 플레이어 열기">↗</a>`:''}${sb}<button class="fav" style="width:40px;font-size:18px${mob?';display:none':''}" data-d="${i}" aria-label="${esc(x.n)} 지우기">✕</button></li>`}).join(''):'<li class="empty" style="display:block">목록이 비어 있어요.</li>';markFm()}
 const MBCCH={'MBC 표준FM':'STFM','MBC FM4U':'FM4U'},SBSCH={'lovepc/lovefm':'S08','powerpc/powerfm':'S07'};
-const SCHURL={'SBS 러브FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Love','SBS 파워FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Power','CBS 음악FM':'https://www.cbs.co.kr/schedule?type=musicFm'};
+const SCHURL={'SBS 러브FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Love','SBS 파워FM':'https://www.sbs.co.kr/schedule/index.html?type=ra&channel=Power','CBS 음악FM':'https://www.cbs.co.kr/schedule?type=musicFm','EBS FM':'https://www.ebs.co.kr/schedule?channelCd=RADIO'};
 function schKind(x){if(x.p&&x.p.k)return 'k';if(MBCCH[x.n])return 'm';if(SCHURL[x.n])return 'u';return ''}
 const nowT={};let mbcD=null,nowAt=0;
 function kst(){const o={};for(const p of new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',weekday:'short'}).formatToParts(new Date()))o[p.type]=p.value;return{ymd:o.year+o.month+o.day,hm:+(o.hour+o.minute),dow:o.weekday}}
